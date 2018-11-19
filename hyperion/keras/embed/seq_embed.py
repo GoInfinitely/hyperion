@@ -18,7 +18,7 @@ from keras.models import Model, load_model, model_from_json
 from .. import objectives as hyp_obj
 from ..keras_utils import *
 from ..layers import *
-
+from ..losses import categorical_mbr
 from ...hyp_model import HypModel
 
 
@@ -127,10 +127,16 @@ class SeqEmbed(HypModel):
 
     
     def compile(self, metrics=None, **kwargs):
-        if metrics is None:
-            self.model.compile(loss=self.loss, **kwargs)
+
+        if self.loss == 'categorical_mbr':
+            loss = categorical_mbr
         else:
-            self.model.compile(loss=self.loss,
+            loss = self.loss
+        
+        if metrics is None:
+            self.model.compile(loss=loss, **kwargs)
+        else:
+            self.model.compile(loss=loss,
                                metrics=metrics,
                                weighted_metrics=metrics, **kwargs)
 
@@ -278,8 +284,8 @@ class SeqEmbed(HypModel):
 
     
     
-    def fit(**kwargs):
-        self.model.fit(**kwargs)
+    def fit(self, x, y, **kwargs):
+        self.model.fit(x, y, **kwargs)
 
 
         

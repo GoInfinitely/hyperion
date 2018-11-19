@@ -134,8 +134,8 @@ class SeqQEmbed(HypModel):
             mask = MaxPooling1D(dec_ratio, padding='same')(mask)
         
         q_embed = GlobalDiagNormalPostStdPriorPooling1D(
-            input_format=self.pooling_input,
-            output_format=self.pooling_output,
+            in_fmt=self.pooling_input,
+            out_fmt=self.pooling_output,
             min_var=self.min_var, frame_corr_penalty=self.frame_corr_penalty,
             name='pooling')(frame_embed+[mask])
 
@@ -153,7 +153,7 @@ class SeqQEmbed(HypModel):
         score = self.score_net(q_embed)
         y = Activation('softmax', name='pclass_x')(score)
 
-        kl_loss = KLDivNormalVsStdNormal(input_format=self.pooling_output, name='kl_loss')(q_embed)
+        kl_loss = KLDivNormalVsStdNormal(in_fmt=self.pooling_output, name='kl_loss')(q_embed)
         
         self.model = Model(x, [y, kl_loss])
         self.model.summary()
@@ -182,8 +182,8 @@ class SeqQEmbed(HypModel):
         p2_frame_embed = Input(shape=(None, self.embed_dim,))
         mask = Input(shape=(None,))
         q_embed = GlobalDiagNormalPostStdPriorPooling1D(
-            input_format=self.pooling_input,
-            output_format=pooling_output,
+            in_fmt=self.pooling_input,
+            out_fmt=pooling_output,
             min_var=self.min_var, name='pooling')(
                 [p1_frame_embed, p2_frame_embed, mask])
         
@@ -249,8 +249,8 @@ class SeqQEmbed(HypModel):
         p2_frame_embed = Input(shape=(None, self.embed_dim,))
         mask = Input(shape=(None,))
         q_embed = GlobalDiagNormalPostStdPriorPooling1D(
-            input_format=self.pooling_input,
-            output_format=self.pooling_output,
+            in_fmt=self.pooling_input,
+            out_fmt=self.pooling_output,
             min_var=self.min_var, name='pooling')(
                 [p1_frame_embed, p2_frame_embed, mask])
 

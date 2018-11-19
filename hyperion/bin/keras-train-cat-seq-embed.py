@@ -37,7 +37,7 @@ def data_generator(sg, max_length):
 
     
 def train_embed(data_path, train_list, val_list,
-                prepool_net_path, postpool_net_path,
+                prepool_net_path, postpool_net_path, loss,
                 init_path, epochs, 
                 preproc_file, output_path,
                 freeze_prepool, freeze_prepool_layers, freeze_postpool_layers,
@@ -54,7 +54,7 @@ def train_embed(data_path, train_list, val_list,
             postpool_net = load_model_arch(postpool_net_path)
 
             model = SeqEmbed(prepool_net, postpool_net,
-                             loss='categorical_crossentropy',
+                             loss=loss,
                              **emb_args)
         else:
             kwargs['init_epoch'] = init_epoch
@@ -141,6 +141,9 @@ if __name__ == "__main__":
     KOF.add_argparse_args(parser)
     KCF.add_argparse_args(parser)
 
+
+    parser.add_argument('--loss', dest='loss', default='categorical_crossentropy',
+                        choices=['categorical_crossentropy', 'categorical_hinge', 'categorical_mbr'])
     parser.add_argument('--freeze-prepool', dest='freeze_prepool',
                         default=False, action='store_true')
     parser.add_argument('--freeze-prepool-layers', dest='freeze_prepool_layers',
