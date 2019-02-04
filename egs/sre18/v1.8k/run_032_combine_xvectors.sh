@@ -11,7 +11,7 @@
 . ./path.sh
 set -e
 
-diar_name=diar1b
+diar_name=diar1a
 net_name=1a
 
 stage=1
@@ -29,9 +29,9 @@ if [ $stage -le 1 ]; then
     mkdir -p $xvector_dir/sitw_eval
     cat $xvector_dir/sitw_eval_{enroll,test}/xvector.scp > $xvector_dir/sitw_eval/xvector.scp
 
-    utils/combine_data.sh data/sitw_dev_${diar_name} data/sitw_dev_train data/sitw_dev_test_${diar_name}
-    mkdir -p $xvector_dir/sitw_dev_train_${diar_name}
-    cat $xvector_dir/sitw_{dev_train,dev_test_${diar_name}}/xvector.scp > $xvector_dir/sitw_dev_${diar_name}/xvector.scp
+    utils/combine_data.sh data/sitw_dev_${diar_name} data/sitw_train_dev data/sitw_dev_test_${diar_name}
+    mkdir -p $xvector_dir/sitw_dev_${diar_name}
+    cat $xvector_dir/sitw_{train_dev,dev_test_${diar_name}}/xvector.scp > $xvector_dir/sitw_dev_${diar_name}/xvector.scp
 
     utils/combine_data.sh data/sre18_dev_vast data/sre18_dev_enroll_vast data/sre18_dev_test_vast 
     mkdir -p $xvector_dir/sre18_dev_vast

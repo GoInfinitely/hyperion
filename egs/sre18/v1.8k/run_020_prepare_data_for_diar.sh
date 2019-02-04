@@ -4,7 +4,7 @@
 . ./path.sh
 set -e
 
-mfccdir=`pwd`/exp/feats_diar
+feats_diar=`pwd -P`/exp/feats_diar
 storage_name=sre18-v1.8k-diar-$(date +'%m_%d_%H_%M')
 stage=1
 

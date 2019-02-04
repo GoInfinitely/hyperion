@@ -12,13 +12,14 @@
 set -e
 
 net_name=1a
-nnet_dir=exp/xvector_nnet_$net_name
-xvector_dir=exp/xvectors/$net_name
 
 stage=1
 diar_name=diar1a
 
 . parse_options.sh || exit 1;
+
+nnet_dir=exp/xvector_nnet_$net_name
+xvector_dir=exp/xvectors/$net_name
 
 
 if [ $stage -le 1 ]; then

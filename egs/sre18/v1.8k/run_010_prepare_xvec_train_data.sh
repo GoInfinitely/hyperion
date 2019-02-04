@@ -18,7 +18,7 @@ stage=1
 if [ $stage -le 1 ];then
   # Combine data to train x-vector nnet
   utils/combine_data.sh data/train_combined data/swbd_sre_tel_combined data/sre_phnmic_combined data/voxceleb_combined 
-  exit
+
 fi
 
 
@@ -30,7 +30,7 @@ if [ $stage -le 2 ]; then
     steps_kaldi_xvec/prepare_feats_for_egs.sh --nj 40 --cmd "$train_cmd -l \"hostname=b[01]*\" -V" --storage_name sre18-v1.8k-$(date +'%m_%d_%H_%M') \
 						 data/train_combined data/train_combined_no_sil exp/train_combined_no_sil
     utils/fix_data_dir.sh data/train_combined_no_sil
-  exit
+
 fi
 
 
@@ -57,7 +57,7 @@ if [ $stage -le 3 ]; then
     
     # Now we're ready to create training examples.
     utils/fix_data_dir.sh data/train_combined_no_sil
-    exit
+
 fi
 
 

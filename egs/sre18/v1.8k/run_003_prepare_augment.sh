@@ -27,8 +27,8 @@ frame_shift=0.01
 if [ $stage -le 1 ]; then
 
     if [ ! -d "RIRS_NOISES" ]; then
-	if [ -d ../v1.16k/RIR_NOISES ];then
-	    ln -s ../v1.16k/RIR_NOISES
+	if [ -d ../v1.16k/RIRS_NOISES ];then
+	    ln -s ../v1.16k/RIRS_NOISES
 	else
 	    # Download the package that includes the real RIRs, simulated RIRs, isotropic noises and point-source noises
 	    wget --no-check-certificate http://www.openslr.org/resources/28/rirs_noises.zip
