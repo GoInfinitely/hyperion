@@ -1,11 +1,14 @@
 #!/bin/bash
+# Copyright 2018 Johns Hopkins University (Jesus Villalba)  
+# Apache 2.0.
+#
+set -e 
 
 cmd=run.pl
 lda_dim=150
 plda_type=splda
 y_dim=100
 z_dim=150
-
 
 if [ -f path.sh ]; then . ./path.sh; fi
 . parse_options.sh || exit 1;
