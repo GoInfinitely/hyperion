@@ -5,7 +5,7 @@
 #           2018  Jesus Villalba
 #
 # Apache 2.0
-# Usage: make_voxceleb1.pl /export/voxceleb1 data/
+# Usage: make_voxceleb1cat.pl /export/voxceleb1 data/
 # Note that this script also downloads a list of speakers that overlap
 # with our evaluation set, SITW.  These speakers are removed from VoxCeleb1
 # prior to preparing the dataset.
