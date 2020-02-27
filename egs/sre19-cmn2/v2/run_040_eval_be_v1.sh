@@ -15,13 +15,13 @@ lda_tel_dim=150
 lda_vid_dim=200
 ncoh_tel=400
 
-w_mu1=1
-w_B1=0.5
-w_W1=0.75
-w_mu2=1
-w_B2=0.6
-w_W2=0.6
-num_spks=975
+# w_mu1=1
+# w_B1=0.5
+# w_W1=0.75
+# w_mu2=1
+# w_B2=0.6
+# w_W2=0.6
+# num_spks=975
 
 w_mu1=1
 w_B1=0.5
@@ -67,10 +67,10 @@ if [ $stage -le 1 ]; then
     				$xvector_dir/$plda_tel_data/xvector.scp \
     				data/$plda_tel_data \
     				$xvector_dir/sre18_dev_unlabeled/xvector.scp \
-    				$sre18_dev_meta $be_tel_dir &
+    				$sre18_dev_meta $be_tel_dir 
 
     
-    wait
+
 fi
 
 if [ $stage -le 2 ]; then
@@ -100,7 +100,7 @@ if [ $stage -le 2 ]; then
     local/score_sre19cmn2.sh data/sre19_eval_test_cmn2 $score_plda_dir
 
 fi
-exit
+
 if [ $stage -le 3 ];then
     local/calibrate_sre19cmn2_v1.sh --cmd "$train_cmd" eval40 $score_plda_dir
     local/score_sre18cmn2.sh data/sre18_eval40_test_cmn2 eval40 ${score_plda_dir}_cal_v1eval40
@@ -127,7 +127,7 @@ if [ $stage -le 4 ]; then
 
     echo "SRE19 S-Norm"
     steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_tel_type --ncoh $ncoh_tel \
-				     $sre19_eval_trials_cmn2 \
+				     data/sre19_eval_test_cmn2/trials \
 				     data/sre19_eval_enroll_cmn2/utt2spk \
 				     $xvector_dir/sre19_eval_cmn2/xvector.scp \
 				     data/${coh_tel_data}/utt2spk \
