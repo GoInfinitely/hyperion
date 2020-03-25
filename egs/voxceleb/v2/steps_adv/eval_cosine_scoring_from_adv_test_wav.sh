@@ -58,7 +58,7 @@ test_data=$3
 vector_file=$4
 nnet_file=$5
 output_file=$6
-snr_file=$7
+stats_file=$7
 
 output_dir=$(dirname $output_file)
 log_dir=$output_dir/log
@@ -96,7 +96,7 @@ fi
 args="${args} --mvn-context $context"
 
 if [ -n "${save_wav_path}" ];then
-    args="${args} --save-adv-wav-path $save_wav_path --save-adv-wav --save-adv-wav-tar-thr $save_wav_tar_thr --save-adv-wav-non-thr -$save_wav_non_thr"
+    args="${args} --save-adv-wav-path $save_wav_path --save-adv-wav --save-adv-wav-tar-thr $save_wav_tar_thr --save-adv-wav-non-thr $save_wav_non_thr"
 fi
 
 if [ -n "$cal_file" ];then
@@ -124,7 +124,7 @@ $cmd JOB=1:$nj $log_dir/${name}.JOB.log \
     --attack-max-iter $max_iter \
     --attack-c-incr-factor $c_factor \
     --score-file $output_file \
-    --snr-file $snr_file \
+    --stats-file $stats_file \
     --seg-part-idx JOB --num-seg-parts $nj || exit 1
 
 
@@ -135,8 +135,12 @@ done | sort -u > $output_file
 
 for((j=1;j<=$nj;j++));
 do
-    cat $snr_file-$(printf "%03d" 1)-$(printf "%03d" $j)
-done | sort -u > $snr_file
+    file_j=$stats_file-$(printf "%03d" 1)-$(printf "%03d" $j)
+    if [ $j -eq 1 ];then
+	head -n 1 $file_j
+    fi
+    tail -n +2 $file_j
+done > $stats_file
 
 
 

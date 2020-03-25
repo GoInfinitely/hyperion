@@ -13,6 +13,7 @@ import time
 import logging
 
 import numpy as np
+import pandas as pd
 
 import torch
 import torch.nn as nn
@@ -30,7 +31,7 @@ from hyperion.torch.utils import open_device
 from hyperion.torch.helpers import TorchModelLoader as TML
 from hyperion.torch.layers import AudioFeatsFactory as AFF
 from hyperion.torch.layers import MeanVarianceNorm as MVN
-from hyperion.torch.utils.misc import l2_norm, compute_snr
+from hyperion.torch.utils.misc import l2_norm, compute_stats_adv_attack
 
 from hyperion.torch.adv_attacks import AttackFactory
 
@@ -107,7 +108,7 @@ class MyModel(nn.Module):
 def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
                         mvn_no_norm_mean, mvn_norm_var, mvn_context,
                         vad_spec, vad_path_prefix, model_path, embed_layer,
-                        score_file, snr_file, cal_file,
+                        score_file, stats_file, cal_file,
                         save_adv_wav, save_adv_wav_tar_thr, save_adv_wav_non_thr, save_adv_wav_path,
                         use_gpu, seg_part_idx, num_seg_parts, 
                         **kwargs):
@@ -167,15 +168,19 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
     attack_args['attack_eps'] *= wav_scale
     attack_args['attack_alpha'] *= wav_scale
     attack = AttackFactory.create(
-        attack_type, model, loss=nn.functional.binary_cross_entropy_with_logits, 
+        attack_type, model, 
+        loss=nn.functional.binary_cross_entropy_with_logits, 
         range_min=-wav_scale, range_max=wav_scale, **attack_args)
 
     if vad_spec is not None:
         logging.info('opening VAD stream: %s' % (vad_spec))
-        v_reader = VRF.create(vad_spec, path_prefix=vad_path_prefix, scp_sep=' ')
+        v_reader = VRF.create(
+            vad_spec, path_prefix=vad_path_prefix, scp_sep=' ')
 
     scores = np.zeros((key.num_models, key.num_tests), dtype='float32')
-    snr = np.zeros((key.num_models, key.num_tests), dtype='float32')
+    attack_stats = pd.DataFrame(
+        columns=['modelid','segmentid', 'snr', 'px', 'pn', 'x_l2', 'x_linf', 
+                 'n_l0', 'n_l2', 'n_linf', 'num_frames'])
     for j in range(key.num_tests):
         t1 = time.time()
         logging.info('scoring test utt %s' % (key.seg_set[j]))
@@ -189,10 +194,12 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
             vad = v_reader.read([key.seg_set[j]])[0]
             tot_frames = len(vad)
             speech_frames = np.sum(vad)
-            vad = torch.as_tensor(vad.astype(np.uint8, copy=False), dtype=torch.uint8).to(device)
+            vad = torch.as_tensor(vad.astype(np.uint8, copy=False), 
+                                  dtype=torch.uint8).to(device)
             model.vad_t = vad
             logging.info('utt %s detected %d/%d (%.2f %%) speech frames' % (
-                key.seg_set[j], speech_frames, tot_frames, speech_frames/tot_frames*100))
+                key.seg_set[j], speech_frames, tot_frames, 
+                speech_frames/tot_frames*100))
 
         t2 = time.time()
 
@@ -222,8 +229,16 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
                 num_trials += 1
 
                 s_adv = s_adv.detach()
-                snr[i,j] = compute_snr(s, s_adv - s)
-                logging.info('min-max %f %f %f %f' % (torch.min(s), torch.max(s), torch.min(s_adv-s), torch.max(s_adv-s)))
+                stats_ij = compute_stats_adv_attack(s, s_adv)
+                stats_ij = [stat.detach().cpu().numpy()[0] for stat in stats_ij]
+                attack_stats = attack_stats.append({
+                    'modelid': key.model_set[i], 'segmentid': key.seg_set[j],
+                    'snr': stats_ij[0], 'px': stats_ij[1], 'pn': stats_ij[2],
+                    'x_l2': stats_ij[3], 'x_linf': stats_ij[4],
+                    'n_l0': stats_ij[5], 'n_l2': stats_ij[6], 'n_linf': stats_ij[7],
+                    'num_frames': s.shape[-1]}, ignore_index=True)
+                
+                #logging.info('min-max %f %f %f %f' % (torch.min(s), torch.max(s), torch.min(s_adv-s), torch.max(s_adv-s)))
                 if save_adv_wav:
                     s_adv = s_adv.cpu().numpy()[0]
                     trial_name = '%s-%s' % (key.model_set[i], key.seg_set[j])
@@ -242,14 +257,13 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
         
     if num_seg_parts > 1:
         score_file = '%s-%03d-%03d' % (score_file, 1, seg_part_idx)
-        snr_file = '%s-%03d-%03d' % (snr_file, 1, seg_part_idx)
+        stats_file = '%s-%03d-%03d' % (stats_file, 1, seg_part_idx)
     logging.info('saving scores to %s' % (score_file))
     s = TrialScores(key.model_set, key.seg_set, scores, score_mask=np.logical_or(key.tar,key.non))
     s.save_txt(score_file)
 
-    logging.info('saving snr to %s' % (snr_file))
-    s.scores = snr
-    s.save_txt(snr_file)
+    logging.info('saving stats to %s' % (stats_file))
+    attack_stats.to_csv(stats_file)
 
 
 
@@ -321,8 +335,8 @@ if __name__ == "__main__":
                         default=-0.75, type=float,
                         help='max score to save signal from attack that makes tar into non-tar')
 
-    parser.add_argument('--snr-file', default=None, 
-                        help='output path of to save snr of signals')
+    parser.add_argument('--stats-file', default=None, 
+                        help='output path of to save stats of adv signals')
 
     parser.add_argument('--cal-file', dest='cal_file', default=None)
     
