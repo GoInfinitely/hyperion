@@ -153,7 +153,8 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
         calibrator = Calibrator(lr.A[0,0], lr.b[0]) 
         calibrator #.to(device)
 
-    model = MyModel(feat_extractor, xvector_model, mvn, embed_layer, calibrator)
+    model = MyModel(feat_extractor, xvector_model, mvn, embed_layer, calibrator, 
+                    threshold=threshold)
     model.to(device)
     model.eval()
 
@@ -190,6 +191,7 @@ def eval_cosine_scoring(v_file, key_file, enroll_file, test_wav_file,
     attack_stats = pd.DataFrame(
         columns=['modelid','segmentid', 'snr', 'px', 'pn', 'x_l2', 'x_linf', 
                  'n_l0', 'n_l2', 'n_linf', 'num_frames'])
+
     for j in range(key.num_tests):
         t1 = time.time()
         logging.info('scoring test utt %s' % (key.seg_set[j]))
@@ -300,7 +302,7 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,                
         fromfile_prefix_chars='@',
-        description='Eval cosine-scoring given enroll x-vector and test wave')
+        description='Eval cosine-scoring given enroll x-vector and adversarial test wave from ART')
 
     parser.add_argument('--v-file', dest='v_file', required=True)
     parser.add_argument('--key-file', dest='key_file', default=None)

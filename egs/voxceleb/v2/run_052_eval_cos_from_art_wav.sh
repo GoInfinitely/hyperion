@@ -383,7 +383,7 @@ if [ $stage -le 9 ];then
     do
 	alpha=$(echo $eps | awk '{ print $0/5.}')
 	score_plda_dir=$score_dir/cosine_art_pgdl1_e${eps}
-	echo "Eval Voxceleb 1 with Cosine scoring with PGD Linf attack eps=$eps"
+	echo "Eval Voxceleb 1 with Cosine scoring with PGD L1 attack eps=$eps"
 	steps_adv/eval_cosine_scoring_from_art_test_wav.sh --cmd "$eval_cmd" $eval_args --nj 80 \
 	    --feat-config conf/fbank80_16k.pyconf --audio-feat logfb \
 	    --attack-type pgd --attack-opt "--attack-eps $eps --attack-eps-step $alpha --attack-max-iter 10 --attack-norm 1" \
@@ -424,7 +424,7 @@ if [ $stage -le 10 ];then
     do
 	alpha=$(echo $eps | awk '{ print $0/5.}')
 	score_plda_dir=$score_dir/cosine_art_pgdl2_e${eps}
-	echo "Eval Voxceleb 1 with Cosine scoring with PGD Linf attack eps=$eps"
+	echo "Eval Voxceleb 1 with Cosine scoring with PGD L2 attack eps=$eps"
 	steps_adv/eval_cosine_scoring_from_art_test_wav.sh --cmd "$eval_cmd" $eval_args --nj 80 \
 	    --feat-config conf/fbank80_16k.pyconf --audio-feat logfb \
 	    --attack-type pgd --attack-opt "--attack-eps $eps --attack-eps-step $alpha --attack-max-iter 10 --attack-norm 2" \
