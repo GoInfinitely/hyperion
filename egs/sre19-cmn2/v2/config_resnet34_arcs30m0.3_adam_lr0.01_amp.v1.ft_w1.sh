@@ -48,11 +48,13 @@ ft2_ipe=1
 ft2_lr=0.01
 ft2_nnet_num_epochs=12
 ft2_margin_warmup=3
-reg_weight_embed=1
+ft2_reg_weight_embed=1
+ft2_min_chunk=1000
+ft2_max_chunk=6000
 
 ft2_opt_opt="--opt-optimizer sgd --opt-lr $ft2_lr --opt-momentum 0.9 --opt-weight-decay 1e-5 --use-amp --var-batch-size"
 ft2_lrs_opt="--lrsch-lrsch-type cos_lr --lrsch-t 2500 --lrsch-t-mul 2 --lrsch-warm-restarts --lrsch-gamma 0.75 --lrsch-min-lr 1e-4 --lrsch-warmup-steps 100 --lrsch-update-lr-on-opt-step"
-ft2_nnet_name=${ft_nnet_name}.ft_eaffine_rege_w${reg_weigth_embed}_${ft_min_chunk}_${ft_max_chunk}_sgdcos_lr${ft2_lr}_b${ft2_eff_batch_size}_amp.v2
+ft2_nnet_name=${ft_nnet_name}.ft_eaffine_rege_w${ft2_reg_weigth_embed}_${ft2_min_chunk}_${ft2_max_chunk}_sgdcos_lr${ft2_lr}_b${ft2_eff_batch_size}_amp.v2
 ft2_nnet_dir=exp/xvector_nnets/$ft2_nnet_name
 ft2_nnet=$ft2_nnet_dir/model_ep0010.pth
 
@@ -64,12 +66,14 @@ ft3_ipe=1
 ft3_lr=0.01
 ft3_nnet_num_epochs=33
 ft3_margin_warmup=3
-reg_weight_embed=1
-reg_weight_enc=1
+ft3_reg_weight_embed=1
+ft3_reg_weight_enc=1
+ft3_min_chunk=1000
+ft3_max_chunk=6000
 
 ft3_opt_opt="--opt-optimizer sgd --opt-lr $ft3_lr --opt-momentum 0.9 --opt-weight-decay 1e-5 --use-amp --var-batch-size"
 ft3_lrs_opt="--lrsch-lrsch-type cos_lr --lrsch-t 2500 --lrsch-t-mul 2 --lrsch-warm-restarts --lrsch-gamma 0.75 --lrsch-min-lr 1e-4 --lrsch-warmup-steps 100 --lrsch-update-lr-on-opt-step"
-ft3_nnet_name=${ft2_nnet_name}.ft_reg_wenc${reg_weight_enc}_we${reg_weigth_embed}_${ft_min_chunk}_${ft_max_chunk}_sgdcos_lr${ft3_lr}_b${ft3_eff_batch_size}_amp.v2
+ft3_nnet_name=${ft2_nnet_name}.ft_reg_wenc${ft3_reg_weight_enc}_we${ft3_reg_weigth_embed}_${ft3_min_chunk}_${ft3_max_chunk}_sgdcos_lr${ft3_lr}_b${ft3_eff_batch_size}_amp.v2
 ft3_nnet_dir=exp/xvector_nnets/$ft3_nnet_name
 ft3_nnet=$ft3_nnet_dir/model_ep0010.pth
 #ft3_nnet=$ft3_nnet_dir/model_ep0022.pth
