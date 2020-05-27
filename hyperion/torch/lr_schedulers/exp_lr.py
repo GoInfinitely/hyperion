@@ -20,7 +20,7 @@ class ExponentialLR(LRScheduler):
             epoch, step, update_lr_on_opt_step)
         self.decay_rate = decay_rate 
         self.decay_steps = decay_steps
-        self.hold_steps = hold_steps
+        self.hold_steps = max(hold_steps, self.warmup_steps)
 
 
     def get_lr(self, step):
