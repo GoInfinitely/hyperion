@@ -113,7 +113,7 @@ if __name__ == '__main__':
                         help='latent representation dimension')
 
     Encoder.add_argparse_args(parser, prefix='enc')
-    Decoder.add_argparse_args(parser, prefix='dec', in_channels=True)
+    Decoder.add_argparse_args(parser, prefix='dec')
 
     OF.add_argparse_args(parser, prefix='opt')
     LRSF.add_argparse_args(parser, prefix='lrsch')
