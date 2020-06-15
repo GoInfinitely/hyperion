@@ -2,7 +2,7 @@
  Copyright 2019 Johns Hopkins University  (Author: Jesus Villalba)
  Apache 2.0  (http://www.apache.org/licenses/LICENSE-2.0)
 """
-from __future__ import absolute_import
+#from __future__ import absolute_import
 
 import math 
 
@@ -244,17 +244,16 @@ class DC1dDecoder(NetArch):
 
 
     @staticmethod
-    def add_argparse_args(parser, prefix=None, in_channels=False, head_channels=False):
+    def add_argparse_args(parser, prefix=None, head_channels=False):
         
         if prefix is None:
             p1 = '--'
         else:
             p1 = '--' + prefix + '-'
 
-        if in_channels:
-            parser.add_argument(
-                p1+'in-channels', type=int, required=True,
-                help=('input channels of decoder'))
+        parser.add_argument(
+            p1+'in-channels', type=int, required=True,
+            help=('input channels of decoder'))
 
         parser.add_argument(
             p1+'in-conv-channels', default=128, type=int,

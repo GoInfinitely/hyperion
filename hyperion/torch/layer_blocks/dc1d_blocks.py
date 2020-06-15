@@ -50,7 +50,7 @@ class DC1dEncBlock(nn.Module):
             padding=padding, padding_mode='reflection') #pytorch > 1.0
 
         self.stride = stride
-        self.context = stride*dilation*(kernel_size-1)//2
+        self.context = dilation*(kernel_size-1)//2
 
 
     def freeze(self):
@@ -128,7 +128,7 @@ class DC1dDecBlock(nn.Module):
                 padding=padding, padding_mode='reflection')
 
         self.stride = stride
-        self.context = stride*dilation*(kernel_size-1)//2
+        self.context = dilation*(kernel_size-1)//2
 
 
     def freeze(self):

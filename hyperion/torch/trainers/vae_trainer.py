@@ -91,8 +91,8 @@ class VAETrainer(TorchTrainer):
         batch_metrics = ODict()
         with torch.no_grad():
             self.model.eval()
-            for batch, (data, target) in enumerate(data_loader):
-                if isinstance(data, tuple):
+            for batch, data in enumerate(data_loader):
+                if isinstance(data, (tuple, list)):
                     data, _ = data
 
                 data = data.to(self.device)
