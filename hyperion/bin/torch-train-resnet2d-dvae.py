@@ -19,8 +19,8 @@ from hyperion.hyp_defs import config_logger, set_float_cpu
 from hyperion.torch.utils import open_device
 from hyperion.torch.helpers import OptimizerFactory as OF
 from hyperion.torch.lr_schedulers import LRSchedulerFactory as LRSF
-from hyperion.torch.narchs import ResNet1dEncoder as Encoder
-from hyperion.torch.narchs import ResNet1dDecoder as Decoder
+from hyperion.torch.narchs import ResNet2dEncoder as Encoder
+from hyperion.torch.narchs import ResNet2dDecoder as Decoder
 #from hyperion.torch.narchs import DC1dEncoder as Encoder
 #from hyperion.torch.narchs import DC1dDecoder as Decoder
 from hyperion.torch.models.vae.vae import VAE
@@ -31,7 +31,7 @@ from hyperion.torch.data import ClassWeightedSeqSampler as Sampler
 
 def train_vae(data_rspec, train_list, val_list, 
               train_pair_list, val_pair_list,
-              exp_path, in_feats, z_dim,
+              exp_path, z_dim,
               epochs, num_gpus, log_interval, resume, num_workers, 
               grad_acc_steps, use_amp, **kwargs):
 
@@ -70,7 +70,7 @@ def train_vae(data_rspec, train_list, val_list,
     test_loader = torch.utils.data.DataLoader(
         val_data, batch_sampler = val_sampler, **largs)
 
-    encoder = Encoder(in_feats, **enc_args)
+    encoder = Encoder(**enc_args)
     decoder = Decoder(**dec_args)
     model = VAE(encoder, decoder, z_dim)
     logging.info(str(model))
@@ -115,8 +115,8 @@ if __name__ == '__main__':
     parser.add_argument('--epochs', type=int, default=200, 
                         help='number of epochs')
 
-    parser.add_argument('--in-feats', type=int, required=True,
-                        help='input features dimension')
+    # parser.add_argument('--in-feats', type=int, required=True,
+    #                     help='input features dimension')
     parser.add_argument('--z-dim', type=int, required=True,
                         help='latent representation dimension')
 
