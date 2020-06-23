@@ -56,9 +56,12 @@ class DVAETrainer(TorchTrainer):
             x_target = x_target.to(self.device)
             batch_size = x.shape[0]
             
-            elbo, log_px, kldiv_z, px, qz = self.model(x, x_target=x_target)
-            loss = - elbo.mean()/self.grad_acc_steps
-            x_hat = px.mean
+            elbo, log_px, kldiv_z, x_hat = self.model(
+                x, x_target=x_target, return_x_mean=True)
+
+            elbo = elbo.mean()
+            loss = - elbo/self.grad_acc_steps
+
             if self.use_amp:
                 with amp.scale_loss(loss, self.optimizer) as scaled_loss:
                     scaled_loss.backward()
@@ -70,7 +73,7 @@ class DVAETrainer(TorchTrainer):
                     self.lr_scheduler.on_opt_step()
                 self.optimizer.step()
 
-            batch_metrics['elbo'] = - loss.item() * self.grad_acc_steps
+            batch_metrics['elbo'] = elbo.item()
             batch_metrics['log_px'] = log_px.mean().item()
             batch_metrics['kldiv_z'] = kldiv_z.mean().item()
             for k, metric in self.metrics.items():
@@ -103,9 +106,8 @@ class DVAETrainer(TorchTrainer):
                 x_target = x_target.to(self.device)
                 batch_size = x.shape[0]
 
-                elbo, log_px, kldiv_z, px, _ = self.model(
-                    x, x_target=x_target)
-                x_hat = px.mean
+                elbo, log_px, kldiv_z, x_hat = self.model(
+                    x, x_target=x_target, return_x_mean=True)
                 batch_metrics['elbo'] = elbo.mean().item() 
                 batch_metrics['log_px'] = log_px.mean().item()
                 batch_metrics['kldiv_z'] = kldiv_z.mean().item()

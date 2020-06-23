@@ -14,7 +14,7 @@ from ...helpers import TorchNALoader
 from ...layers import tensor2pdf as t2pdf
 from ...layers import pdf_storage
 #import ...layers.tensor2pdf as t2pdf
-
+from ...utils.distributions import squeeze_pdf_, squeeze_pdf
 
 class VAE(TorchModel):
     """Variational Autoencoder class
@@ -37,20 +37,22 @@ class VAE(TorchModel):
 
         # infer input feat dimension from encoder network
         in_shape = encoder_net.in_shape()
-        self._x_dims = len(in_shape) # number of dimension of input tensor, 
-                                     # we will use this to know which kind of 
-                                     # convolutions to use
-        self._reduce_dims = tuple([i for i in range(1, self._x_dims)])
-                                     
+        # number of dimension of input/output enc/dec tensors, 
+        # needed to connect the blocks
+        self._enc_in_dim = len(in_shape) 
+        self._enc_out_dim = self.encoder_net.out_dim()
+        self._dec_in_dim = self.decoder_net.in_dim()
+        self._dec_out_dim = self.decoder_net.out_dim()
+
         # we assume conv nnets with channel in dimension 1
-        self.in_feats = in_shape[1]
+        self.in_channels = in_shape[1]
 
         if self.flatten_spatial:
             self._compute_flatten_unflatten_shapes()
             self.z2dec = Linear(self.z_dim, self._dec_in_tot_dim)
 
-        self.t2qz = self._make_t2pdf_layer(qz_pdf, self.z_dim)
-        self.t2px = self._make_t2pdf_layer(px_pdf, self.in_feats)
+        self.t2qz = self._make_t2pdf_layer(qz_pdf, self.z_dim, self._enc_out_dim)
+        self.t2px = self._make_t2pdf_layer(px_pdf, self.in_channels, self._dec_out_dim)
 
         self.pz = self._make_prior()
 
@@ -67,7 +69,7 @@ class VAE(TorchModel):
         assert spatial_shape is not None, (
             'you need to specify spatial shape at the input')
         
-        enc_in_shape = None, self.in_feats, *self.spatial_shape
+        enc_in_shape = None, self.in_channels, *self.spatial_shape
         enc_out_shape = self.encoder_net.out_shape(enc_in_shape)
         self._enc_out_shape = enc_out_shape[1:]
 
@@ -107,7 +109,7 @@ class VAE(TorchModel):
         if self.flatten_spatial:
             shape = (self.z_dim,)
         else:
-            shape = self.z_dim, *(1,)*(self._x_dims - 2)
+            shape = self.z_dim, *(1,)*(self._enc_out_dim - 2)
 
         if self.pz_pdf == 'std-normal':
             self._pz = pdf_storage.StdNormal(shape)
@@ -121,8 +123,8 @@ class VAE(TorchModel):
 
 
 
-    def _make_t2pdf_layer(self, pdf_name, feat_dim):
-        shape = feat_dim, *(1,)*(self._x_dims - 2)
+    def _make_t2pdf_layer(self, pdf_name, channels, ndims):
+        shape = channels, *(1,)*(ndims - 2)
         pdf_dict = { 
             'normal-glob-diag-cov': lambda : t2pdf.Tensor2NormalGlobDiagCov(shape),
             'normal-diag-cov': t2pdf.Tensor2NormalGlobDiagCov,
@@ -133,16 +135,15 @@ class VAE(TorchModel):
 
 
 
-    def _make_conv1x1(self, in_feats, out_feats):
-        ndims = self._x_dims
+    def _make_conv1x1(self, in_channels, out_channels, ndims):
         if ndims == 2:
-            return nn.Linear(in_feats, out_feats)
+            return nn.Linear(in_channels, out_channels)
         elif ndims == 3:
-            return nn.Conv1d(in_feats, out_feats, kernel_size=1)
+            return nn.Conv1d(in_channels, out_channels, kernel_size=1)
         elif ndims == 4:
-            return nn.Conv2d(in_feats, out_feats, kernel_size=1)
+            return nn.Conv2d(in_channels, out_channels, kernel_size=1)
         elif ndims == 5:
-            return nn.Conv3d(in_feats, out_feats, kernel_size=1)
+            return nn.Conv3d(in_channels, out_channels, kernel_size=1)
         else:
             raise ValueError('ndim=%d is not supported' % ndims)
         
@@ -150,37 +151,64 @@ class VAE(TorchModel):
 
     def _make_pre_qz_layer(self):
         
-        enc_feats = self.encoder_net.out_shape()[1]
+        enc_channels = self.encoder_net.out_shape()[1]
         f = self.t2qz.tensor2pdfparam_factor
         if self.flatten_spatial:
             # we will need to pass channel dim to end dim and flatten
             pre_qz = Linear(self._enc_out_tot_feats, self.z_dim*f)
             return pre_qz
 
-        return self._make_conv1x1(enc_feats, self.z_dim*f)
+        return self._make_conv1x1(enc_channels, self.z_dim*f, self._enc_out_dim)
 
         
             
     def _make_pre_px_layer(self):
-        dec_feats = self.decoder_net.out_shape()[1]
+        dec_channels = self.decoder_net.out_shape()[1]
         f = self.t2px.tensor2pdfparam_factor
-        return self._make_conv1x1(dec_feats, self.in_feats*f)
+        print('dec-out-dim', self._dec_out_dim)
+        return self._make_conv1x1(dec_channels, self.in_channels*f, self._dec_out_dim)
         
     
     def _match_sizes(self, y, target_shape):
-        for i in range(2, self._x_dims):
-            surplus = y.shape[i] - target_shape[i]
+        y_dim = len(y.shape)
+        d = y_dim - len(target_shape)
+        for i in range(2, y_dim):
+            surplus = y.shape[i] - target_shape[i-d]
             if surplus > 0:
                 y = torch.narrow(y, i, surplus//2, target_shape[i])
 
         return y.contiguous()
 
+
+    def _pre_enc(self, x):
+        if x.dim() == 3 and self._enc_in_dim == 4:
+            return x.unsqueeze(1)
+
+        return x
         
-    def forward(self, x, x_target=None):
+
+    def _post_px(self, px, x_shape):
+        px_shape = px.batch_shape
+        
+        if len(px_shape) == 4 and len(x_shape)==3:
+            if px_shape[1]==1:
+                px = squeeze_pdf(px, dim=1)
+            else:
+                raise ValueError('P(x|z)-shape != x-shape')
+            
+        return px
+
+
+        
+    def forward(self, x, x_target=None, 
+                return_x_mean=False,
+                return_x_sample=False, return_z_sample=False,
+                return_px=False, return_qz=False, serialize_pdfs=True):
         
         if x_target is None:
             x_target = x
         
+        x = self._pre_enc(x)
         xx = self.encoder_net(x)
         if self.flatten_spatial:
             xx = self._flatten(xx)
@@ -194,38 +222,52 @@ class VAE(TorchModel):
         # print(self.pz.loc)
         # print(self.pz.scale)
 
-        kldiv_qzpz = pdf.kl.kl_divergence(qz, self._pz()).sum(
-            dim=self._reduce_dims)
+        kldiv_qzpz = pdf.kl.kl_divergence(qz, self._pz()).view(
+            x.size(0), -1).sum(dim=-1)
         z = qz.rsample()
 
         zz = z
         if self.flatten_spatial:
-            zz = self._unflatten(self.z2dec(zz))
+            zz = self._unflatten(zz)
 
         zz = self.decoder_net(zz)
         zz = self.pre_px(zz)
-
-        zz = self._match_sizes(zz, x.shape)
+        zz = self._match_sizes(zz, x_target.shape)
         px = self.t2px(zz)
+        px = self._post_px(px, x_target.shape)
 
-        log_px = px.log_prob(x_target).sum(
-            dim=self._reduce_dims)
+        # we normalize the elbo by spatial/time samples and feature dimension
+        log_px = px.log_prob(x_target).view(
+            x.size(0), -1)
 
-        # print(z.shape, kldiv_qzpz.shape, x.shape, log_px.shape)
-        #we normalize the elbo by the number of spatial/time samples
-        num_samples = 1
-        for d in x.shape[2:]:
-            num_samples *= d
-
-        log_px /= num_samples
-        kldiv_qzpz /= num_samples
+        num_samples = log_px.size(-1)
+        log_px = log_px.mean(dim=-1)
+        # kldiv must be normalized by number of elements in x, not in z!!
+        kldiv_qzpz /= num_samples 
         elbo = log_px - self.beta*kldiv_qzpz
 
-        return elbo, log_px, kldiv_qzpz, px, qz 
+        # we build the return tuple
+        r = [elbo, log_px, kldiv_qzpz]
+        if return_x_mean:
+            r.append(px.mean)
+
+        if return_x_sample:
+            if px.has_rsample:
+                x_tilde = px.rsample()
+            else:
+                x_tilde = px.sample()
+            
+            r.append(x_tilde)
+
+        if return_z_sample:
+            r.append(z)
+
+        return tuple(r)
         
 
 
     def compute_qz(self, x):
+        x = self._pre_enc(x)
         xx = self.encoder_net(x)
         if self.flatten_spatial:
             xx = self._flatten(xx)
@@ -246,6 +288,8 @@ class VAE(TorchModel):
         if x_shape is not None:
             zz = self._match_sizes(zz, x_shape)
         px = self.t2px(zz)
+        if x_shape is not None:
+            px = self._post_px(px, x_shape)
         return px
 
 
