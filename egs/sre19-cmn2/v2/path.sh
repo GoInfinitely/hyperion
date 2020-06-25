@@ -21,10 +21,10 @@ else
 fi
 
 if [ "$(hostname --domain)" == "cm.gemini" ];then
-    module load cuda10.0/toolkit
     module load ffmpeg
-    TORCH="pytorch1.0_cuda10.0"
-    CUDNN_ROOT=$TOOLS_ROOT/cudnn/cudnn-10.0-v7.4
+    TORCH="pytorch1.4_cuda10.1"
+    module load cuda10.1/toolkit/10.1.105
+    module load cudnn/7.6.3_cuda10.1
 else
     #CUDA_ROOT=/opt/NVIDIA/cuda-9.0
     CUDA_ROOT=/home/janto/usr/local/cuda-10.1
