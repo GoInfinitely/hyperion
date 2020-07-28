@@ -1,5 +1,5 @@
 #!/bin/bash
-# Copyright     2019   Johns Hopkins University (Author: Jesus Villalba)
+# Copyright     2020   Johns Hopkins University (Author: Jesus Villalba)
 # Apache 2.0.
 #
 
@@ -26,7 +26,7 @@ if [ $stage -le 1 ]; then
     mkdir -p $exp_dir/log
     $cuda_cmd --gpu $num_gpus $exp_dir/log/train.log \
         hyp_utils/torch.sh --num-gpus $num_gpus \
-	local/resnet34-cifar.py \
+	local/resnet-cifar.py \
 	--resnet-type $net_type $resnet_args \
 	--batch-size $batch_size \
 	--opt-optimizer sgd \
