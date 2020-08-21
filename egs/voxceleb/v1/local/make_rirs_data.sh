@@ -22,7 +22,7 @@ if [ "$fs" -eq 16 ];then
 else
     awk '{ 
 key=$5; sub(/.*\//,"",key); 
-print key,"sox "$1" -r 8000 -t wav -b 16 -e signed-integer - |" }' \
+print key,"sox "$5" -r 8000 -t wav -b 16 -e signed-integer - |" }' \
     $rir_list > $data_dir/wav.scp
 fi
 awk '{ key=$5; sub(/.*\//,"",key); print key,$4 }' $rir_list > $data_dir/rir2room
