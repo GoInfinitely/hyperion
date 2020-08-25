@@ -46,7 +46,7 @@ class XVectorTrainerFromWav(XVectorTrainer):
             model, optimizer, epochs, exp_path, cur_epoch=cur_epoch,
             grad_acc_steps=grad_acc_steps, device=device, metrics=metrics,
             lr_scheduler=lr_scheduler, loggers=loggers, data_parallel=data_parallel, loss=loss,
-            train_mode=train_mode, use_amp=use_amp)
+            train_mode=train_mode, use_amp=use_amp, log_interval=log_interval)
 
         self.feat_extractor = feat_extractor
         if device is not None:
@@ -139,9 +139,7 @@ class XVectorTrainerFromWav(XVectorTrainer):
         logs['lr'] = self._get_lr()
         return logs
 
-                                             
-
-
+    
     def validation_epoch(self, data_loader):
         """Validation epoch loop
 

@@ -3,7 +3,6 @@
  Copyright 2020 Johns Hopkins University  (Author: Jesus Villalba)
  Apache 2.0  (http://www.apache.org/licenses/LICENSE-2.0)
 """
-# from __future__ import absolute_import
 import sys
 import os
 import argparse
@@ -141,16 +140,13 @@ if __name__ == '__main__':
     AD.add_argparse_args(parser)
     Sampler.add_argparse_args(parser)
 
-
     parser.add_argument('--train-aug-cfg', default=None)
     parser.add_argument('--val-aug-cfg', default=None)
 
     parser.add_argument('--num-workers', type=int, default=5, 
                         help='num_workers of data loader')
-
     parser.add_argument('--grad-acc-steps', type=int, default=1, 
                         help='gradient accumulation batches before weigth update')
-
     parser.add_argument('--epochs', type=int, default=200, 
                         help='number of epochs')
 
@@ -158,11 +154,9 @@ if __name__ == '__main__':
     parser.add_argument('--mvn-no-norm-mean', 
                         default=False, action='store_true',
                         help='don\'t center the features')
-
     parser.add_argument('--mvn-norm-var', 
                         default=False, action='store_true',
                         help='normalize the variance of the features')
-        
     parser.add_argument('--mvn-context', type=int,
                         default=150,
                         help='short-time mvn context in number of frames')
@@ -174,18 +168,14 @@ if __name__ == '__main__':
     parser.add_argument('--num-gpus', type=int, default=1,
                         help='number of gpus, if 0 it uses cpu')
     parser.add_argument('--seed', type=int, default=1123581321, 
-                        help='random seed (default: 1)')
+                        help='random seed')
     parser.add_argument('--log-interval', type=int, default=10, 
                         help='how many batches to wait before logging training status')
-
     parser.add_argument('--resume', action='store_true', default=False,
                         help='resume training from checkpoint')
-
     parser.add_argument('--use-amp', action='store_true', default=False,
                         help='use mixed precision training')
-
     parser.add_argument('--exp-path', help='experiment path')
-
     parser.add_argument('-v', '--verbose', dest='verbose', default=1, choices=[0, 1, 2, 3], type=int)
 
     args = parser.parse_args()
