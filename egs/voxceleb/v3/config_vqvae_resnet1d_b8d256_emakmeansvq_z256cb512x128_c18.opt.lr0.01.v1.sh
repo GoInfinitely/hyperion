@@ -25,4 +25,4 @@ nnet_name=${model_type}_${narch}_b8d256_${vq_type}_z${latent_dim}c${vq_clusters}
 nnet_num_epochs=550
 num_augs=5
 nnet_dir=exp/vae_nnets/$nnet_name
-nnet=$nnet_dir/model_ep0546.pth
+nnet=$nnet_dir/model_ep0550.pth
