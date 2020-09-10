@@ -70,7 +70,8 @@ def train_xvec(data_rspec, train_list, val_list, exp_path,
     trainer = Trainer(model, optimizer, epochs, exp_path, 
                       grad_acc_steps=grad_acc_steps,
                       device=device, metrics=metrics, lr_scheduler=lr_sch,
-                      data_parallel=(num_gpus>1), use_amp=use_amp)
+                      data_parallel=(num_gpus>1), use_amp=use_amp, 
+                      log_interval=log_interval)
     if resume:
         trainer.load_last_checkpoint()
     trainer.fit(train_loader, test_loader)
@@ -83,7 +84,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
         fromfile_prefix_chars='@',
-        description='Train XVector with TDNN encoder')
+        description='Train XVector with TDNN/E-TDNN/ResE-TDNN encoder')
 
     parser.add_argument('--data-rspec', dest='data_rspec', required=True)
     parser.add_argument('--train-list', dest='train_list', required=True)
@@ -92,17 +93,10 @@ if __name__ == '__main__':
     SD.add_argparse_args(parser)
     Sampler.add_argparse_args(parser)
 
-
-    # parser.add_argument('--batch-size', type=int, default=64,
-    #                     help='input batch size for training')
-    # parser.add_argument('--test-batch-size', type=int, default=64,
-    #                    help='input batch size for testing')
     parser.add_argument('--num-workers', type=int, default=5, 
                         help='num_workers of data loader')
-
     parser.add_argument('--grad-acc-steps', type=int, default=1, 
                         help='gradient accumulation batches before weigth update')
-
     parser.add_argument('--epochs', type=int, default=200, 
                         help='number of epochs')
 

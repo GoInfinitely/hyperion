@@ -7,7 +7,6 @@ from collections import OrderedDict as ODict
 
 import time
 import logging
-#import numpy as np
 
 import torch
 import torch.nn as nn
@@ -104,7 +103,7 @@ class XVectorAdvTrainer(XVectorTrainer):
                 self.optimizer.zero_grad()
 
             output = self.model(data, target)
-            loss = self.loss(output, target).mean()/self.grad_acc_steps
+            loss = self.loss(output, target).mean() / self.grad_acc_steps
             loss.backward()
 
             if (batch+1) % self.grad_acc_steps == 0:
