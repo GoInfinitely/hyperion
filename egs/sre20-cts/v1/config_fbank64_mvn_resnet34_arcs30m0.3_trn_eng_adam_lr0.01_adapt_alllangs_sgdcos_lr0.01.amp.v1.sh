@@ -1,7 +1,7 @@
 # ResNet34 x-vector with mixed precision training
 
 # acoustic features
-feat_config=conf/fbank64_mvn_8k.pyconf
+feat_config=conf/fbank64_stmn_8k.pyconf
 feat_type=fbank64_mvn
 
 
@@ -98,13 +98,13 @@ ft3_nnet=$ft3_nnet_dir/model_ep0014.pth
 # back-end
 plda_aug_config=conf/noise_aug.yml
 plda_num_augs=0
-if [ $plda_num_augs -eq 0 ]; then
-    plda_data=sre_tel
-    plda_adapt_data=sre18_cmn2_adapt_lab
-else
-    plda_data=sre_tel_augx${plda_num_augs}
-    plda_adapt_data=sre18_cmn2_adapt_lab_augx${plda_num_augs}
-fi
+# if [ $plda_num_augs -eq 0 ]; then
+#     plda_data=sre_tel
+#     plda_adapt_data=sre18_cmn2_adapt_lab
+# else
+#     plda_data=sre_tel_augx${plda_num_augs}
+#     plda_adapt_data=sre18_cmn2_adapt_lab_augx${plda_num_augs}
+# fi
 plda_type=splda
 # lda_dim=200
 # plda_y_dim=150
