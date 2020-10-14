@@ -18,9 +18,9 @@ plda_z_dim=150
 
 plda_type=splda
 plda_data=realtel_alllangs
-#coh_data=sre18_dev_unlabeled
 coh_data=realtel_alllangs
-cal_set=sre16-9
+# cal_set=sre16-9
+cal_set=sre16-yue
 ft=0
 
 . parse_options.sh || exit 1;

@@ -2,7 +2,6 @@
 """
 Trains Backend for SRE20 tel condition
 """
-
 import logging
 import sys
 import os
