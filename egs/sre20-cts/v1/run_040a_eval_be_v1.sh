@@ -154,7 +154,7 @@ if [ $stage -le 4 ]; then
 				     $score_plda_dir/sre16_eval40_tgl_scores &
 
     echo "eval SRE19 with S-Norm"
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd --mem 20G" --plda_type $plda_type  --ncoh $ncoh \
 				     data/sre19_eval_test_cmn2/trials \
 				     data/sre19_eval_enroll_cmn2/utt2spk \
 				     $xvector_dir/sre19_eval_cmn2/xvector.scp \
@@ -165,7 +165,7 @@ if [ $stage -le 4 ]; then
 				     $score_plda_dir/sre19_eval_cmn2_scores &
 
     echo "eval SRE20 with S-Norm"
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd --mem 20G" --plda_type $plda_type  --ncoh $ncoh \
     				     data/sre20cts_eval_test/trials \
     				     data/sre20cts_eval_enroll/utt2spk \
     				     $xvector_dir/sre20cts_eval/xvector.scp \
