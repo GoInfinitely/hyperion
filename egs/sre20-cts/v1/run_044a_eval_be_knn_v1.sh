@@ -66,7 +66,7 @@ if [ $stage -le 1 ]; then
 					sre19_eval_enroll_cmn2 sre20cts_eval_enroll
     do
 	echo "Train BE for $name"
-	steps_be/train_tel_be_knn_v1.sh --cmd "$train_cmd" --nj 40 \
+	steps_be/train_tel_be_knn_v1.sh --cmd "$train_cmd" --nj 40 --knn $knn \
     					--lda-dim $lda_dim \
     					--plda-type $plda_type \
     					--y-dim $plda_y_dim --z-dim $plda_z_dim \
@@ -128,53 +128,50 @@ if [ $stage -le 3 ];then
     local/score_sre16.sh data/sre16_eval40_yue_test eval40_yue ${score_plda_dir}_cal_v1${cal_set}
     local/score_sre16.sh data/sre16_eval40_tgl_test eval40_tgl ${score_plda_dir}_cal_v1${cal_set}
     local/score_sre19cmn2.sh data/sre19_eval_test_cmn2 ${score_plda_dir}_cal_v1${cal_set}
+    exit
 fi
-exit
+
 score_plda_dir=$score_dir/plda_snorm_${coh_data}${ncoh}
 
 if [ $stage -le 4 ]; then
 
     echo "eval SRE16 with S-Norm"
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type --ncoh $ncoh \
+    steps_be/eval_tel_be_knn_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type --ncoh $ncoh \
 				     data/sre16_eval40_yue_test/trials \
 				     data/sre16_eval40_yue_enroll/utt2spk \
 				     $xvector_dir/sre16_eval40_yue/xvector.scp \
 				     data/${coh_data}/utt2spk \
 				     $xvector_dir/${coh_data}/xvector.scp \
-				     $be_dir/lda_lnorm.h5 \
-				     $be_dir/plda.h5 \
+				     $be_dir/sre16_eval40_yue_enroll \
 				     $score_plda_dir/sre16_eval40_yue_scores &
     
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+    steps_be/eval_tel_be_knn_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
 				     data/sre16_eval40_tgl_test/trials \
 				     data/sre16_eval40_tgl_enroll/utt2spk \
 				     $xvector_dir/sre16_eval40_tgl/xvector.scp \
 				     data/${coh_data}/utt2spk \
 				     $xvector_dir/${coh_data}/xvector.scp \
-				     $be_dir/lda_lnorm.h5 \
-				     $be_dir/plda.h5 \
+				     $be_dir/sre16_eval40_tgl_enroll \
 				     $score_plda_dir/sre16_eval40_tgl_scores &
 
     echo "eval SRE19 with S-Norm"
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --mem 20G --plda_type $plda_type  --ncoh $ncoh \
+    steps_be/eval_tel_be_knn_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
 				     data/sre19_eval_test_cmn2/trials \
 				     data/sre19_eval_enroll_cmn2/utt2spk \
 				     $xvector_dir/sre19_eval_cmn2/xvector.scp \
 				     data/${coh_data}/utt2spk \
 				     $xvector_dir/${coh_data}/xvector.scp \
-				     $be_dir/lda_lnorm.h5 \
-				     $be_dir/plda.h5 \
+				     $be_dir/sre19_eval_enroll_cmn2 \
 				     $score_plda_dir/sre19_eval_cmn2_scores &
 
     echo "eval SRE20 with S-Norm"
-    steps_be/eval_tel_be_snorm_v1.sh --cmd "$train_cmd" --mem 20G --plda_type $plda_type  --ncoh $ncoh \
+    steps_be/eval_tel_be_knn_snorm_v1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
     				     data/sre20cts_eval_test/trials \
     				     data/sre20cts_eval_enroll/utt2spk \
     				     $xvector_dir/sre20cts_eval/xvector.scp \
 				     data/${coh_data}/utt2spk \
 				     $xvector_dir/${coh_data}/xvector.scp \
-    				     $be_dir/lda_lnorm.h5 \
-    				     $be_dir/plda.h5 \
+				     $be_dir/sre20cts_eval_enroll \
     				     $score_plda_dir/sre20cts_eval_scores &
     
     wait
@@ -185,6 +182,60 @@ if [ $stage -le 4 ]; then
 fi
 
 if [ $stage -le 5 ];then
+    local/calibrate_sre20cts_v1.sh --cmd "$train_cmd" $cal_set $score_plda_dir
+    local/score_sre16.sh data/sre16_eval40_yue_test eval40_yue ${score_plda_dir}_cal_v1${cal_set}
+    local/score_sre16.sh data/sre16_eval40_tgl_test eval40_tgl ${score_plda_dir}_cal_v1${cal_set}
+    local/score_sre19cmn2.sh data/sre19_eval_test_cmn2 ${score_plda_dir}_cal_v1${cal_set}
+    exit
+fi
+
+score_plda_dir=$score_dir/plda_snorm_v1.1_${coh_data}${ncoh}
+
+if [ $stage -le 6 ]; then
+
+    echo "eval SRE16 with S-Norm"
+    steps_be/eval_tel_be_knn_snorm_v1.1.sh --cmd "$train_cmd" --plda_type $plda_type --ncoh $ncoh \
+				     data/sre16_eval40_yue_test/trials \
+				     data/sre16_eval40_yue_enroll/utt2spk \
+				     $xvector_dir/sre16_eval40_yue/xvector.scp \
+				     $xvector_dir/${coh_data}/xvector.scp \
+				     $be_dir/sre16_eval40_yue_enroll \
+				     $score_plda_dir/sre16_eval40_yue_scores &
+    
+    steps_be/eval_tel_be_knn_snorm_v1.1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+				     data/sre16_eval40_tgl_test/trials \
+				     data/sre16_eval40_tgl_enroll/utt2spk \
+				     $xvector_dir/sre16_eval40_tgl/xvector.scp \
+				     $xvector_dir/${coh_data}/xvector.scp \
+				     $be_dir/sre16_eval40_tgl_enroll \
+				     $score_plda_dir/sre16_eval40_tgl_scores &
+
+    echo "eval SRE19 with S-Norm"
+    steps_be/eval_tel_be_knn_snorm_v1.1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+				     data/sre19_eval_test_cmn2/trials \
+				     data/sre19_eval_enroll_cmn2/utt2spk \
+				     $xvector_dir/sre19_eval_cmn2/xvector.scp \
+				     $xvector_dir/${coh_data}/xvector.scp \
+				     $be_dir/sre19_eval_enroll_cmn2 \
+				     $score_plda_dir/sre19_eval_cmn2_scores &
+
+    echo "eval SRE20 with S-Norm"
+    steps_be/eval_tel_be_knn_snorm_v1.1.sh --cmd "$train_cmd" --plda_type $plda_type  --ncoh $ncoh \
+    				     data/sre20cts_eval_test/trials \
+    				     data/sre20cts_eval_enroll/utt2spk \
+    				     $xvector_dir/sre20cts_eval/xvector.scp \
+				     $xvector_dir/${coh_data}/xvector.scp \
+				     $be_dir/sre20cts_eval_enroll \
+    				     $score_plda_dir/sre20cts_eval_scores &
+    
+    wait
+    local/score_sre16.sh data/sre16_eval40_yue_test eval40_yue $score_plda_dir
+    local/score_sre16.sh data/sre16_eval40_tgl_test eval40_tgl $score_plda_dir
+    local/score_sre19cmn2.sh data/sre19_eval_test_cmn2 $score_plda_dir
+    
+fi
+
+if [ $stage -le 7 ];then
     local/calibrate_sre20cts_v1.sh --cmd "$train_cmd" $cal_set $score_plda_dir
     local/score_sre16.sh data/sre16_eval40_yue_test eval40_yue ${score_plda_dir}_cal_v1${cal_set}
     local/score_sre16.sh data/sre16_eval40_tgl_test eval40_tgl ${score_plda_dir}_cal_v1${cal_set}
