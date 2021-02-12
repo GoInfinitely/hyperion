@@ -10,6 +10,8 @@ min_len=400
 if [ -f path.sh ]; then . ./path.sh; fi
 . parse_options.sh || exit 1;
 
+kaldi_utils=hyp_utils/kaldi/utils
+
 if [ $# != 1 ]; then
   echo "Usage: $0 [options] <data-dir>"
   echo "e.g.: $0 --min-len 400 data/train_no_sil"
@@ -22,8 +24,8 @@ data_dir=$1
 
 mv $data_dir/utt2num_frames $data_dir/utt2num_frames.bak
 awk -v min_len=${min_len} '$2 > min_len {print $1, $2}' $data_dir/utt2num_frames.bak > $data_dir/utt2num_frames
-utils/filter_scp.pl $data_dir/utt2num_frames $data_dir/utt2spk > $data_dir/utt2spk.new
+${kaldi_utils}/filter_scp.pl $data_dir/utt2num_frames $data_dir/utt2spk > $data_dir/utt2spk.new
 mv $data_dir/utt2spk.new $data_dir/utt2spk
-utils/fix_data_dir.sh $data_dir
+${kaldi_utils}/fix_data_dir.sh $data_dir
 
 
