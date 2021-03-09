@@ -4,7 +4,7 @@
 #
 nj=20
 cmd=run.pl
-feat_config=conf/fbank80_stmn_16k.conf
+feat_config=conf/fbank80_stmn_16k.pyconf
 use_gpu=false
 attacks_opts=""
 use_bin_vad=true
@@ -73,7 +73,7 @@ fi
 echo "$0: generate attacks for $data_dir to $output_dir"
 
 if [ $stage -le 1 ];then
-    $cmd JOB=1:$nj $log_dir/${name}.JOB.log \
+    $cmd JOB=1:$nj $log_dir/generate_attack.JOB.log \
 	hyp_utils/torch.sh --num-gpus $num_gpus \
 	steps_attacks/torch-generate-adv-attacks-xvector-classif.py \
 	@$feat_config ${args} $attacks_opts \

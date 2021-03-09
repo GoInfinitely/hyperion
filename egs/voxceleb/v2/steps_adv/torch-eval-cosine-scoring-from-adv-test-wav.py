@@ -279,23 +279,14 @@ if __name__ == "__main__":
         fromfile_prefix_chars='@',
         description='Eval cosine-scoring given enroll x-vector and test wave')
 
-    parser.add_argument('--v-file', dest='v_file', required=True)
-    parser.add_argument('--key-file', dest='key_file', default=None)
-    parser.add_argument('--enroll-file', dest='enroll_file', required=True)
+    parser.add_argument('--v-file', required=True)
+    parser.add_argument('--key-file', default=None)
+    parser.add_argument('--enroll-file', required=True)
     parser.add_argument('--test-wav-file', required=True)
 
     AR.add_argparse_args(parser)
     AFF.add_argparse_args(parser, prefix='feats')
-
-    parser.add_argument('--mvn-no-norm-mean', 
-                        default=False, action='store_true',
-                        help='don\'t center the features')
-    parser.add_argument('--mvn-norm-var', 
-                        default=False, action='store_true',
-                        help='normalize the variance of the features')
-    parser.add_argument('--mvn-context', type=int,
-                        default=300,
-                        help='short-time mvn context in number of frames')
+    MVN.add_argparse_args(parser, prefix='mvn')
 
     parser.add_argument('--vad', dest='vad_spec', default=None)
     parser.add_argument('--vad-path-prefix', dest='vad_path_prefix', default=None,
