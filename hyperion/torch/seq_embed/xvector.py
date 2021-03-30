@@ -64,7 +64,6 @@ class XVector(TorchModel):
             logging.info('adding projection layer after encoder with in/out size %d -> %d' % (enc_feats, proj_feats)) 
             self.proj = TDNNBlock(enc_feats, proj_feats, kernel_size=1, 
                                   activation=None, use_norm=use_norm)
-
         
         # create pooling network
         # infer output dimension of pooling which is input dim for classification head
@@ -160,6 +159,7 @@ class XVector(TorchModel):
         if isinstance(pool_net, dict):
             if enc_feats is not None:
                 pool_net['in_feats'] = enc_feats
+
             return PF.create(**pool_net)
         elif isinstance(pool_net, nn.Module):
             return pool_net
@@ -488,7 +488,8 @@ class XVector(TorchModel):
         # get arguments for pooling
         pool_valid_args = (
             'pool_type', 'pool_num_comp', 'pool_use_bias', 
-            'pool_dist_pow', 'pool_d_k', 'pool_d_v', 'pool_num_heads', 'pool_bin_attn')
+            'pool_dist_pow', 'pool_d_k', 'pool_d_v', 'pool_num_heads', 
+            'pool_bin_attn', 'pool_inner_feats')
         pool_args = dict((k, kwargs[p+k])
                          for k in pool_valid_args if p+k in kwargs)
 
@@ -523,7 +524,7 @@ class XVector(TorchModel):
         parser.add_argument(p1+'pool-type', type=str.lower,
                             default='mean+stddev',
                             choices=['avg','mean+stddev', 'mean+logvar', 
-                                     'lde', 'scaled-dot-prod-att-v1'],
+                                     'lde', 'scaled-dot-prod-att-v1', 'ch-wise-att-mean-stddev'],
                             help=('Pooling methods: Avg, Mean+Std, Mean+logVar, LDE, '
                                   'scaled-dot-product-attention-v1'))
         
@@ -554,6 +555,10 @@ class XVector(TorchModel):
         parser.add_argument(
             p1+'pool-bin-attn', default=False, action='store_true',
             help=('Use binary attention, i.e. sigmoid instead of softmax'))
+
+        parser.add_argument(
+            p1+'pool-inner-feats', default=128, type=int,
+            help=('inner feature size for attentive pooling'))
 
         # parser.add_argument(p1+'num-classes',
         #                     required=True, type=int,
