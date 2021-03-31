@@ -10,6 +10,8 @@ if [  $# != 1 ]; then
     exit 1
 fi
 
+kaldi_utils=hyp_utils/kaldi/utils
+
 data_dir=$1
 
 num_utts=$(wc -l $data_dir/utt2spk | awk '{ print $1}')
@@ -20,5 +22,5 @@ if [ $num_utts -gt $num_vad ];then
     awk -v fvad=$data_dir/vad.scp 'BEGIN{ while(getline < fvad){ v[$1]=1}}{ if($1 in v){ print $0}}' $data_dir/wav.scp > $data_dir/wav.scp.tmp
     mv $data_dir/wav.scp.tmp $data_dir/wav.scp
     
-    utils/fix_data_dir.sh $data_dir
+    ${kaldi_utils}/fix_data_dir.sh $data_dir
 fi
