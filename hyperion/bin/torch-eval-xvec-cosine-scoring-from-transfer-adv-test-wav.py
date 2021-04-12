@@ -312,7 +312,7 @@ if __name__ == "__main__":
     parser.add_argument('--use-gpu', default=False, action='store_true',
                         help='extract xvectors in gpu')
 
-    AttackFactory.add_argparse_args(parser, prefix='attack')
+    AttackFactory.add_class_args(parser, prefix='attack')
 
     parser.add_argument('--seg-part-idx', default=1, type=int,
                         help=('test part index'))
