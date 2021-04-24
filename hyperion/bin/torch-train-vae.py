@@ -82,21 +82,21 @@ def init_model(rank, **kwargs):
     vae_args = VAE.filter_args(**kwargs)
 
     # add some extra arguments
-    if isinstance(Encoder, (
+    if Encoder in (
             DC1dEncoder, 
             ResNet1dEncoder,
             TransformerEncoderV1,
-            ConformerEncoderV1)):
+            ConformerEncoderV1):
         enc_args['in_feats'] = kwargs['in_feats']
 
-    if isinstance(Encoder, (
+    if Encoder in (
             TransformerEncoderV1,
-            ConformerEncoderV1)):
+            ConformerEncoderV1):
         enc_args['out_time_dim'] = -1
 
-    if isinstance(Decoder, (
+    if Decoder in (
             TransformerEncoderV1,
-            ConformerEncoderV1)):
+            ConformerEncoderV1):
         dec_args['out_time_dim'] = -1
 
     if rank == 0:
@@ -216,11 +216,11 @@ def make_parser(enc_class, dec_class):
     parser.add_argument('--num-workers', type=int, default=5, 
                         help='num_workers of data loader')
 
-    if isinstance(Encoder, (
+    if Encoder in (
             DC1dEncoder, 
             ResNet1dEncoder,
             TransformerEncoderV1,
-            ConformerEncoderV1)):
+            ConformerEncoderV1):
         parser.add_argument('--in-feats', type=int, required=True,
                             help='input features dimension')
 
