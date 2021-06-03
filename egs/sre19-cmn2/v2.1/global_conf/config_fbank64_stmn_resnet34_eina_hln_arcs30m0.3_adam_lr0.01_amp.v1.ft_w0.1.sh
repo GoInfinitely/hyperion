@@ -80,6 +80,7 @@ ft3_eff_batch_size=128 # effective batch size
 ft3_ipe=4
 ft3_lr=0.01
 ft3_nnet_num_epochs=14
+ft3_nnet_num_epochs=42
 ft3_margin_warmup=3
 ft3_reg_weight_embed=0.1
 ft3_reg_weight_enc=0.1
