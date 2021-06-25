@@ -55,7 +55,26 @@ ft_nnet_name=${nnet_name}.ft_${ft_min_chunk}_${ft_max_chunk}_arcm${ft_margin}_sg
 ft_nnet_dir=exp/xvector_nnets/$ft_nnet_name
 ft_nnet=$ft_nnet_dir/model_ep0021.pth
 
+# xvector full net finetuning with out-of-domain 2
+ft2_batch_size_1gpu=32
+ft2_eff_batch_size=256 # effective batch size
+ft2_min_chunk=4
+ft2_max_chunk=8
+ft2_ipe=1
+ft2_lr=0.01
+ft2_nnet_num_epochs=45
+ft2_nnet_num_epochs=100
+ft2_margin=0.3
+ft2_margin_warmup=3
 
+ft2_opt_opt="--opt-optimizer sgd --opt-lr $ft2_lr --opt-momentum 0.9 --opt-weight-decay 1e-5 --use-amp --var-batch-size"
+ft2_lrs_opt="--lrsch-lrsch-type cos_lr --lrsch-t 2500 --lrsch-t-mul 2 --lrsch-warm-restarts --lrsch-gamma 0.75 --lrsch-min-lr 1e-4 --lrsch-warmup-steps 100 --lrsch-update-lr-on-opt-step"
+ft2_nnet_name=${ft_nnet_name}.ft2_${ft2_min_chunk}_${ft2_max_chunk}_arcm${ft2_margin}_sgdcos_lr${ft2_lr}_b${ft2_eff_batch_size}_amp.v2
+ft2_nnet_dir=exp/xvector_nnets/$ft2_nnet_name
+ft2_nnet=$ft2_nnet_dir/model_ep0045.pth
+
+
+if [ 1 -eq 0 ];then
 # xvector last-layer finetuning realtel
 reg_layers_classif=0
 reg_layers_enc="0 1 2 3 4"
@@ -95,7 +114,7 @@ ft3_nnet_name=${ft2_nnet_name}.ft_reg_wenc${ft3_reg_weight_enc}_we${ft3_reg_weig
 ft3_nnet_name=${ft2_nnet_name}.ft_${ft3_min_chunk}_${ft3_max_chunk}_sgdcos_lr${ft3_lr}_b${ft3_eff_batch_size}_amp.v2
 ft3_nnet_dir=exp/xvector_nnets/$ft3_nnet_name
 ft3_nnet=$ft3_nnet_dir/model_ep0010.pth
-
+fi
 
 # back-end
 plda_aug_config=conf/noise_aug.yml
