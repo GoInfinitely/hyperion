@@ -26,8 +26,8 @@ spkv_attacks_common_opts="--save-failed" #save failed attacks also
 # Attack model LResNet34 configuration
 sign_nnet_command=resnet
 sign_nnet_config=conf/res2net50_atnet.yaml
-sign_nnet_batch_size_1gpu=32
-sign_nnet_eff_batch_size=512 # effective batch size
+sign_nnet_batch_size_1gpu=16
+sign_nnet_eff_batch_size=256 # effective batch size
 sign_nnet_name=res2net50
 
 # SNRs in -100, 100
