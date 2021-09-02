@@ -60,7 +60,8 @@ if [ $stage -le 4 ];then
     local/prepare_sre21av_dev_audio.py \
     --corpus-dir $sre21_dev_root \
     --target-fs 16000 \
-    --output-path data/sre21_audio_dev
+    --output-path data/sre21_audio_dev \
+    --av-output-path data/sre21_audio-visual_dev
   
 fi
 
