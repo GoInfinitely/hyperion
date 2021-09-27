@@ -3,6 +3,8 @@
 #                
 # Apache 2.0.
 #
+# This scripts runs a baseline PCA+LN+PLDA back-end without adaptation
+#
 . ./cmd.sh
 . ./path.sh
 set -e
