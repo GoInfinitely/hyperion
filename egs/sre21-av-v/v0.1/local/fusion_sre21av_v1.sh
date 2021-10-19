@@ -76,12 +76,14 @@ $cmd $output_dir/train_fus.log \
      --prior $p_trn --prior-eval $p_eval --lambda-reg $l2_reg --solver $solver \
      --max-systems $max_systems
 
-ndxs=(sre21_visual_dev_test \
-	sre21_visual_eval_test \
-	janus_dev_test_core \
-	janus_eval_test_core)
+ndxs=(sre21_visual_dev_test/trials \
+	sre21_visual_eval_test/trials \
+	sre21_visual_eval_test/trials_av \
+	janus_dev_test_core/trials \
+	janus_eval_test_core/trials)
 scores=(sre21_visual_dev \
 	  sre21_visual_eval \
+	  sre21_audio-visual_eval \
 	  janus_dev_core janus_eval_core)
 n_ndx=${#ndxs[*]}
 declare -a scores_in
@@ -93,7 +95,7 @@ do
 	scores_in[$j]=${score_dirs[$j]}/${scores[$i]}_scores
     done
 
-    ndx=data/${ndxs[$i]}/trials
+    ndx=data/${ndxs[$i]}
     for((j=0;j<$max_systems;j++));
     do
 	mkdir -p $output_dir/$j

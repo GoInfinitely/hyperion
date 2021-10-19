@@ -7,7 +7,7 @@ set -e
 
 cmd=run.pl
 p_vid=0.05
-l2_reg=1e-5
+l2_reg=1e-4
 
 if [ -f path.sh ]; then . ./path.sh; fi
 . parse_options.sh || exit 1;
@@ -36,12 +36,15 @@ $cmd $cal_av_score_dir/train_cal_av.log \
 
 ndxs=(sre21_visual_dev_test/trials \
 	sre21_visual_eval_test/trials \
+	sre21_visual_eval_test/trials_av \
 	janus_dev_test_core/trials \
 	janus_eval_test_core/trials)
 scores=(sre21_visual_dev \
 	  sre21_visual_eval \
+	  sre21_audio-visual_eval \
 	  janus_dev_core janus_eval_core)
 n_ndx=${#ndxs[*]}
+cp $score_dir/sre21_visual_eval_scores $score_dir/sre21_audio-visual_eval_scores 
 for((i=0;i<$n_ndx;i++))
 do
     echo "$0 eval calibration on ${scores[$i]}"
@@ -53,6 +56,7 @@ do
 	 --ndx-file $ndx --model-file $model_file --out-score-file $scores_out &
 
 done
+
 wait
 
 
