@@ -59,6 +59,10 @@ if [ $stage -le 2 ];then
     exit
 fi
 
+# local/fusion_sanity.sh \
+#   --cmd "$train_cmd --mem 24G" \
+#   "$system_names" "$system_dirs" $output_dir
+
 local/fusion_sanity.sh \
   --cmd "$train_cmd --mem 24G" \
-  "$system_names" "$system_dirs" $output_dir
+  "$system_names f1 f4 f6" "$system_dirs $output_dir/0 $output_dir/3 $output_dir/6" $output_dir
