@@ -55,18 +55,18 @@ exp/scores/fbank80_stmn_res2net50w26s8_chattstatsi128_e256_arcs30m0.3_do0_adam_l
 ../v1.8k/exp/scores/fbank64_stmn_tseres2net50w26s4_r256_eina_hln_chattstatsi128_e256_arcs30m0.3_do0_adam_lr0.01_b512_amp.v1.alllangs_nocv_nocnceleb.ft_10_16_arcm0.3_sgdcos_lr0.05_b128_amp.v2/$be2tseres2netopen/plda_snorm_v1_5000_cal_v1 \
 ../v1.8k/exp/scores/fbank64_stmn_tseres2net50w26s4_r256_eina_hln_chattstatsi128_e256_arcs30m0.3_do0_adam_lr0.01_b510_amp.v1.alllangs_nocveng.ft_10_15_arcm0.3_sgdcos_lr0.05_b128_amp.v2/$be2tseres2netallopen/plda_snorm_v1_5000_cal_v1"
 
-for s in $system_dirs
-do
-  echo $s
-  #local/score_sre21_official.sh $sre21_dev_root audio dev $s
-  #head -n 5 $s/sre21_audio_dev_results.csv
-  #head -n 2 $s/sre_cts_superset_dev_results.csv
-  #grep -e ENG_YUE -e dataset $s/sre_cts_superset_dev_results.csv
-  #paste $s/sre16_eval40_yue_results.csv $s/sre_cts_superset_dev_results.csv | grep -e all -e dataset
-  #paste $s/sre16_eval40_yue_results.csv $s/sre_cts_superset_dev_results.csv | grep -e all | awk -F "," 'BEGIN{OFS=" & "} { print $3,$8,$9,$13,$18,$19}'
-  awk -F " " 'BEGIN{OFS=" & "} /Audio/ { print $2,$3,$4}' $s/sre21_audio_dev_official_results
-done
-exit
+# for s in $system_dirs
+# do
+#   echo $s
+#   #local/score_sre21_official.sh $sre21_dev_root audio dev $s
+#   #head -n 5 $s/sre21_audio_dev_results.csv
+#   #head -n 2 $s/sre_cts_superset_dev_results.csv
+#   #grep -e ENG_YUE -e dataset $s/sre_cts_superset_dev_results.csv
+#   #paste $s/sre16_eval40_yue_results.csv $s/sre_cts_superset_dev_results.csv | grep -e all -e dataset
+#   #paste $s/sre16_eval40_yue_results.csv $s/sre_cts_superset_dev_results.csv | grep -e all | awk -F "," 'BEGIN{OFS=" & "} { print $3,$8,$9,$13,$18,$19}'
+#   awk -F " " 'BEGIN{OFS=" & "} /Audio/ { print $2,$3,$4}' $s/sre21_audio_dev_official_results
+# done
+# exit
 output_dir=exp/fusion/v2.5.1_open_fus_pfus${p_fus}_l2${fus_l2_reg}_pcal${p_cal}_l2${cal_l2_reg}
 
 if [ $stage -le 1 ];then
@@ -84,7 +84,10 @@ if [ $stage -le 2 ];then
       if [ -d $output_dir/$i ];then
 	  local/score_sre21.sh data/sre21_audio_dev_test audio_dev $output_dir/$i 
 	  local/score_sre21.sh data/sre21_audio-visual_dev_test audio-visual_dev $output_dir/$i
-	  local/score_sre21_official.sh $sre21_dev_root audio dev $output_dir/$i 
+	  local/score_sre21.sh data/sre21_audio_eval_test audio_eval $output_dir/$i 
+	  local/score_sre21.sh data/sre21_audio-visual_eval_test audio-visual_eval $output_dir/$i
+	  local/score_sre21_official.sh $sre21_dev_root audio dev $output_dir/$i
+	  local/score_sre21_official.sh $sre21_eval_root audio eval $output_dir/$i
 	fi
     done
     exit
